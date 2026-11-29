@@ -38,6 +38,15 @@ citicore:
     lockout:
       max-attempts: 5
       duration-minutes: 15
+    password:
+      min-length: 12
+      max-length: 128
+      require-uppercase: true
+      require-lowercase: true
+      require-digit: true
+      require-special: true
+      special-chars: "@$!%*?&"
+      zxcvbn-min-score: 3
     mfa:
       email-otp:
         enabled: true
