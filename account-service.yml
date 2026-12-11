@@ -27,11 +27,15 @@ spring:
       username: ${DB_USERNAME}
       password: ${DB_PASSWORD}
       driver-class-name: com.mysql.cj.jdbc.Driver
+      hikari:
+        pool-name: CitiCore-Primary-Pool
     replica:
       jdbc-url: jdbc:mysql://${ACCOUNT_REPLICA_HOST:${ACCOUNT_DB_HOST}}:3306/citicore_account?serverTimezone=UTC
       username: ${DB_REPLICA_USERNAME:${DB_USERNAME}}
       password: ${DB_REPLICA_PASSWORD:${DB_PASSWORD}}
       driver-class-name: com.mysql.cj.jdbc.Driver
+      hikari:
+        pool-name: CitiCore-Replica-Pool
 
   jpa:
     hibernate:

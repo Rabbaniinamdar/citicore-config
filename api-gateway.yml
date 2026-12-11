@@ -24,7 +24,7 @@ spring:
       routes:
 
         # =====================================================
-        # AUTH SERVICE
+        # AUTH SERVICE — Public endpoints, strict IP-based rate limiting
         # =====================================================
         - id: auth-service
           uri: lb://auth-service
@@ -45,7 +45,7 @@ spring:
                 fallbackUri: forward:/fallback/auth
 
         # =====================================================
-        # USER SERVICE
+        # USER SERVICE — Business APIs, per-user rate limiting
         # =====================================================
         - id: user-service
           uri: lb://user-service
@@ -56,10 +56,10 @@ spring:
             - RewritePath=/users/(?<segment>.*), /api/v1/users/${segment}
             - name: RequestRateLimiter
               args:
-                redis-rate-limiter.replenishRate: 2
-                redis-rate-limiter.burstCapacity: 4
+                redis-rate-limiter.replenishRate: 100
+                redis-rate-limiter.burstCapacity: 120
                 redis-rate-limiter.requestedTokens: 1
-                key-resolver: "#{@ipKeyResolver}"
+                key-resolver: "#{@userKeyResolver}"
             - name: CircuitBreaker
               args:
                 name: userCircuitBreaker
@@ -81,7 +81,7 @@ spring:
                   basedOnPreviousValue: true
 
         # =====================================================
-        # ACCOUNT SERVICE
+        # ACCOUNT SERVICE — Business APIs, per-user rate limiting
         # =====================================================
         - id: account-service
           uri: lb://account-service
@@ -92,10 +92,10 @@ spring:
             - RewritePath=/accounts/(?<segment>.*), /api/v1/accounts/${segment}
             - name: RequestRateLimiter
               args:
-                redis-rate-limiter.replenishRate: 2
-                redis-rate-limiter.burstCapacity: 4
+                redis-rate-limiter.replenishRate: 100
+                redis-rate-limiter.burstCapacity: 120
                 redis-rate-limiter.requestedTokens: 1
-                key-resolver: "#{@ipKeyResolver}"
+                key-resolver: "#{@userKeyResolver}"
             - name: CircuitBreaker
               args:
                 name: accountCircuitBreaker
@@ -117,7 +117,7 @@ spring:
                   basedOnPreviousValue: true
 
         # =====================================================
-        # TRANSACTION SERVICE
+        # TRANSACTION SERVICE — Business APIs, per-user rate limiting
         # =====================================================
         - id: transaction-service
           uri: lb://transaction-service
@@ -128,10 +128,10 @@ spring:
             - RewritePath=/transaction/(?<segment>.*), /api/v1/transaction/${segment}
             - name: RequestRateLimiter
               args:
-                redis-rate-limiter.replenishRate: 2
-                redis-rate-limiter.burstCapacity: 4
+                redis-rate-limiter.replenishRate: 100
+                redis-rate-limiter.burstCapacity: 120
                 redis-rate-limiter.requestedTokens: 1
-                key-resolver: "#{@ipKeyResolver}"
+                key-resolver: "#{@userKeyResolver}"
             - name: CircuitBreaker
               args:
                 name: transactionCircuitBreaker
@@ -153,7 +153,7 @@ spring:
                   basedOnPreviousValue: true
 
         # =====================================================
-        # NOTIFICATION SERVICE
+        # NOTIFICATION SERVICE — Business APIs, per-user rate limiting
         # =====================================================
         - id: notification-service
           uri: lb://notification-service
@@ -161,6 +161,12 @@ spring:
             - Path=/notifications/**
           filters:
             - RewritePath=/notifications/(?<segment>.*), /api/v1/notifications/${segment}
+            - name: RequestRateLimiter
+              args:
+                redis-rate-limiter.replenishRate: 100
+                redis-rate-limiter.burstCapacity: 120
+                redis-rate-limiter.requestedTokens: 1
+                key-resolver: "#{@userKeyResolver}"
 
 # Per-route circuit breaker timeouts
 resilience4j:

@@ -1,141 +1,288 @@
+
 # =============================================================================
-# application.yml — SHARED CONFIG (Config Server)
+# application.yml — SHARED CONFIGURATION
+# Used by all microservices through Spring Cloud Config Server.
 #
-# Inherited by ALL services automatically. Service-specific files
-# ({service}.yml) and profile-specific files ({service}-{profile}.yml)
-# only override what is DIFFERENT for that service / environment.
-#
-# Spring Cloud Config resolution order (last wins):
-#   1. application.yml                  ← this file (lowest priority)
-#   2. application-{profile}.yml        ← shared environment overrides
-#   3. {service}.yml                   ← service-specific overrides
-#   4. {service}-{profile}.yml         ← service + environment (highest)
+# Environment-specific and service-specific files should override these
+# defaults where necessary.
 # =============================================================================
 
-# ─── Service discovery (Eureka) ─────────────────────────────────────────────
-# Overridden per environment: local uses Eureka, staging/prod disables Eureka
-# and uses Kubernetes DNS instead (see application-prod.yml).
+
+# =============================================================================
+# 1. EUREKA SERVICE DISCOVERY
+# =============================================================================
+
 eureka:
   client:
     service-url:
       defaultZone: ${EUREKA_SERVER_URL:http://eureka-server:8761/eureka}
-    fetch-registry: true
-    register-with-eureka: true
+
+    fetch-registry: ${EUREKA_FETCH_REGISTRY:true}
+    register-with-eureka: ${EUREKA_REGISTER_WITH_EUREKA:true}
+
   instance:
     prefer-ip-address: true
 
-spring:
-  cloud:
-    inetutils:
-      preferred-networks:
-        - 10.0.
-      ignored-interfaces:
-        - docker0
-        - veth.*
-        - eth1
 
-  # ─── JPA defaults ────────────────────────────────────────────────────────
-  # ddl-auto=validate requires Flyway migrations for schema changes.
-  # application-prod.yml also uses validate.
-  # application-local.yml may override to update for local development convenience.
+# =============================================================================
+# 2. SPRING CONFIGURATION
+# =============================================================================
+
+spring:
+
+  # ---------------------------------------------------------------------------
+  # JPA / HIBERNATE
+  # ---------------------------------------------------------------------------
+
   jpa:
     hibernate:
       ddl-auto: validate
+
     show-sql: false
+    open-in-view: false
+
     properties:
       hibernate:
-        format_sql: true
-        dialect: org.hibernate.dialect.MySQLDialect
+        format_sql: false
         jdbc:
           time_zone: UTC
+
+  # ---------------------------------------------------------------------------
+  # MVC
+  # ---------------------------------------------------------------------------
 
   mvc:
     throw-exception-if-no-handler-found: true
 
-  server:
-    error:
-      include-message: always
-      include-binding-errors: always
+  # ---------------------------------------------------------------------------
+  # JACKSON
+  # ---------------------------------------------------------------------------
 
   jackson:
     serialization:
       write-dates-as-timestamps: false
+
     default-property-inclusion: non_null
 
-  # ─── Kafka defaults ─────────────────────────────────────────────────────
+  # ---------------------------------------------------------------------------
+  # APPLICATION LIFECYCLE
+  # ---------------------------------------------------------------------------
+
+  lifecycle:
+    timeout-per-shutdown-phase: 30s
+
+  # ---------------------------------------------------------------------------
+  # KAFKA
+  # ---------------------------------------------------------------------------
+
   kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+
     producer:
       key-serializer: org.apache.kafka.common.serialization.StringSerializer
       value-serializer: org.apache.kafka.common.serialization.StringSerializer
+
       acks: all
-      retries: 3
+      retries: 10
+
       properties:
         enable.idempotence: true
         delivery.timeout.ms: 30000
+        request.timeout.ms: 10000
+        max.block.ms: 5000
+        linger.ms: 5
+        max.in.flight.requests.per.connection: 5
+        retry.backoff.ms: 1000
+
     consumer:
       key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
       value-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+
       auto-offset-reset: earliest
       enable-auto-commit: false
       isolation-level: read_committed
 
-  # ─── Redis defaults ─────────────────────────────────────────────────────
+      properties:
+        max.poll.interval.ms: 300000
+        session.timeout.ms: 45000
+        heartbeat.interval.ms: 15000
+        max.poll.records: 100
+        request.timeout.ms: 10000
+        default.api.timeout.ms: 60000
+
+  # ---------------------------------------------------------------------------
+  # REDIS
+  # ---------------------------------------------------------------------------
+
   data:
     redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+
       timeout: 2000ms
+      connect-timeout: 2000ms
+
+      ssl:
+        enabled: ${REDIS_SSL_ENABLED:false}
+
       lettuce:
         pool:
           max-active: 20
           max-idle: 10
           min-idle: 5
+          max-wait: 2000ms
 
-# ─── Actuator (same exposure across all services) ───────────────────────────
+  # ---------------------------------------------------------------------------
+  # HIKARICP DATABASE CONNECTION POOL
+  # ---------------------------------------------------------------------------
+
+  datasource:
+    hikari:
+      connection-timeout: 3000
+      validation-timeout: 1000
+
+      idle-timeout: 600000
+      max-lifetime: 1800000
+      keepalive-time: 300000
+
+      minimum-idle: ${DB_POOL_MIN_IDLE:5}
+      maximum-pool-size: ${DB_POOL_MAX_SIZE:20}
+
+
+# =============================================================================
+# 3. SERVER ERROR HANDLING AND SHUTDOWN
+# =============================================================================
+
+server:
+  error:
+    include-message: never
+    include-binding-errors: never
+    include-stacktrace: never
+    include-exception: false
+
+  shutdown: graceful
+
+
+# =============================================================================
+# 4. ACTUATOR / MONITORING
+# =============================================================================
+
 management:
   endpoints:
     web:
       exposure:
-        include: health,info,metrics,prometheus,refresh
+        include: health,info,metrics,prometheus
+
   endpoint:
     health:
-      show-details: always
+      show-details: when-authorized
+      show-components: when-authorized
+
       probes:
         enabled: true
+
   tracing:
     sampling:
-      probability: 1.0
-  metrics:
-    enable:
-      all: true
+      probability: ${TRACING_SAMPLING_PROBABILITY:0.1}
 
-# ─── Resilience4j defaults (safe to define globally) ────────────────────────
+
+# =============================================================================
+# 5. RESILIENCE4J TIME LIMITER
+# =============================================================================
+
 resilience4j:
   timelimiter:
-    instances:
+    configs:
       default:
         timeout-duration: 3s
-  circuitbreaker:
+        cancel-running-future: true
+
     instances:
       default:
-        register-health-indicator: true
-        sliding-window-size: 10
-        failure-rate-threshold: 50
-        wait-duration-in-open-state: 10s
-        permitted-number-of-calls-in-half-open-state: 2
-        record-exceptions:
-          - org.springframework.web.client.HttpClientErrorException
-          - java.util.concurrent.TimeoutException
+        base-config: default
 
-# ─── Logging defaults ──────────────────────────────────────────────────────
+      authCircuitBreaker:
+        base-config: default
+
+      userCircuitBreaker:
+        base-config: default
+
+      accountCircuitBreaker:
+        base-config: default
+
+      transactionCircuitBreaker:
+        base-config: default
+
+
+  # ===========================================================================
+  # 6. RESILIENCE4J CIRCUIT BREAKER
+  # ===========================================================================
+
+  circuitbreaker:
+    configs:
+      default:
+        register-health-indicator: true
+
+        sliding-window-type: COUNT_BASED
+        sliding-window-size: 20
+        minimum-number-of-calls: 10
+
+        failure-rate-threshold: 50
+
+        slow-call-rate-threshold: 50
+        slow-call-duration-threshold: 3s
+
+        wait-duration-in-open-state: 30s
+        permitted-number-of-calls-in-half-open-state: 5
+
+        automatic-transition-from-open-to-half-open-enabled: true
+
+        record-exceptions:
+          - java.util.concurrent.TimeoutException
+          - org.springframework.web.client.ResourceAccessException
+          - org.springframework.web.client.HttpServerErrorException
+          - org.springframework.web.reactive.function.client.WebClientRequestException
+
+    instances:
+      default:
+        base-config: default
+
+      authCircuitBreaker:
+        base-config: default
+
+      userCircuitBreaker:
+        base-config: default
+
+      accountCircuitBreaker:
+        base-config: default
+
+      transactionCircuitBreaker:
+        base-config: default
+
+
+# =============================================================================
+# 7. LOGGING
+# =============================================================================
+
 logging:
   level:
     root: INFO
+
     org.apache.kafka: WARN
     org.springframework.security: WARN
-    org.springframework.kafka: INFO
+    org.springframework.kafka: WARN
     org.hibernate.SQL: WARN
 
-# ─── JWT (secret comes from environment, never from Git) ───────────────────
+
+# =============================================================================
+# 8. JWT CONFIGURATION
+# =============================================================================
+
 jwt:
   secret: ${JWT_SECRET}
-  access-token-expiration: 900000        # 15 minutes in ms
-  refresh-token-expiration: 604800000    # 7 days in ms
+
+  # 15 minutes
+  access-token-expiration: 900000
+
+  # 7 days
+  refresh-token-expiration: 604800000
