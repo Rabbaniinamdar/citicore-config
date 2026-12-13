@@ -1,4 +1,3 @@
-
 # =============================================================================
 # application.yml — SHARED CONFIGURATION
 # Used by all microservices through Spring Cloud Config Server.
@@ -110,34 +109,23 @@ spring:
         request.timeout.ms: 10000
         default.api.timeout.ms: 60000
 
-  # Spring Cloud Stream Kafka Binder configuration — must use compatible serializers
-  # with the application-level serializers to avoid SerializationException/ClassCastException
-  # when processing Spring Cloud Bus events
-  spring:
-    cloud:
-      stream:
-        kafka:
-          binder:
-            producer:
-              key-serializer: org.apache.kafka.common.serialization.StringSerializer
-              value-serializer: org.apache.kafka.common.serialization.StringSerializer
-            consumer:
-              key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
-              value-deserializer: org.apache.kafka.common.serialization.StringDeserializer
-
-  # Spring Cloud Stream Kafka Binder configuration — must use compatible serializers
-  # with the application-level serializers to avoid SerializationException/ClassCastException
-  spring:
-    cloud:
-      stream:
-        kafka:
-          binder:
-            producer:
-              key-serializer: org.apache.kafka.common.serialization.StringSerializer
-              value-serializer: org.apache.kafka.common.serialization.StringSerializer
-            consumer:
-              key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
-              value-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+  # ---------------------------------------------------------------------------
+  # SPRING CLOUD STREAM KAFKA BINDER
+  # ---------------------------------------------------------------------------
+  # Must use compatible serializers with application-level serializers
+  # to avoid SerializationException/ClassCastException for Spring Cloud Bus events.
+  # This configures the binder-wide defaults for all Kafka bindings.
+  cloud:
+    stream:
+      kafka:
+        binder:
+          brokers: ${KAFKA_BROKERS:localhost:29092}
+          producer:
+            key-serializer: org.apache.kafka.common.serialization.StringSerializer
+            value-serializer: org.apache.kafka.common.serialization.StringSerializer
+          consumer:
+            key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+            value-deserializer: org.apache.kafka.common.serialization.StringDeserializer
 
   # ---------------------------------------------------------------------------
   # REDIS
