@@ -6,11 +6,11 @@
 spring:
   datasource:
     primary:
-      jdbc-url: jdbc:mysql://mysql:3306/citicore_account?serverTimezone=UTC&allowPublicKeyRetrieval=true&useSSL=false
+      jdbc-url: jdbc:mysql://localhost:3306/citicore_account?serverTimezone=UTC&allowPublicKeyRetrieval=true&useSSL=false
       username: ${DB_USERNAME:root}
       password: ${DB_PASSWORD:root}
     replica:
-      jdbc-url: jdbc:mysql://mysql:3306/citicore_account?serverTimezone=UTC&allowPublicKeyRetrieval=true&useSSL=false
+      jdbc-url: jdbc:mysql://localhost:3306/citicore_account?serverTimezone=UTC&allowPublicKeyRetrieval=true&useSSL=false
       username: ${DB_REPLICA_USERNAME:${DB_USERNAME:root}}
       password: ${DB_REPLICA_PASSWORD:${DB_PASSWORD:root}}
 
