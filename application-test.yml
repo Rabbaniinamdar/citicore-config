@@ -39,13 +39,13 @@ spring:
 
   # ─── Test Email (Mailpit) ───────────────────────────────────────────────
   mail:
-    host: mailpit
-    port: 1025
+    host: ${MAIL_HOST:mailpit}
+    port: ${MAIL_PORT:1025}
 
 # ─── Test Object Storage (LocalStack / MinIO) ──────────────────────────────
 aws:
   s3:
-    endpoint: http://localstack:4566
+    endpoint: ${MINIO_ENDPOINT:http://localstack:4566}
     region: us-east-1
     path-style-access: true
 

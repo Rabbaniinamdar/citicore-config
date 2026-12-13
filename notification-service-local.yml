@@ -5,8 +5,8 @@
 
 spring:
   mail:
-    host: mailpit
-    port: 1025
+    host: ${MAIL_HOST:localhost}
+    port: ${MAIL_PORT:1025}
     username: ${MAIL_USERNAME:test}
     password: ${MAIL_PASSWORD:test}
     properties:
@@ -17,7 +17,7 @@ spring:
             enable: false
 
   kafka:
-    bootstrap-servers: kafka:9092
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:29092}
 
 logging:
   level:

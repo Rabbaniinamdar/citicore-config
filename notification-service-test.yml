@@ -5,8 +5,8 @@
 
 spring:
   mail:
-    host: mailpit
-    port: 1025
+    host: ${MAIL_HOST:mailpit}
+    port: ${MAIL_PORT:1025}
 
   kafka:
     bootstrap-servers: ${spring.embedded.kafka.brokers}

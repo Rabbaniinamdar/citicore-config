@@ -1,0 +1,34 @@
+# =============================================================================
+# ledger-service-staging.yml — LEDGER SERVICE STAGING OVERRIDES
+# Only the properties that differ from ledger-service.yml for staging.
+# =============================================================================
+
+spring:
+  datasource:
+    primary:
+      jdbc-url: jdbc:mysql://${RDS_STAGING_ENDPOINT}:3306/citicore_ledgerdb?serverTimezone=UTC&useSSL=true&requireSSL=true&verifyServerCertificate=true
+      username: ${DB_USERNAME}
+      password: ${DB_PASSWORD}
+
+  data:
+    redis:
+      host: ${ELASTICACHE_STAGING_ENDPOINT}
+      port: 6379
+      ssl:
+        enabled: true
+
+  kafka:
+    bootstrap-servers: ${MSK_STAGING_BOOTSTRAP_SERVERS}
+    security:
+      protocol: SASL_SSL
+    properties:
+      sasl:
+        mechanism: AWS_MSK_IAM
+      ssl:
+        truststore-location: /etc/ssl/certs/java/cacerts
+
+logging:
+  level:
+    com.citicore.ledger: INFO
+    org.springframework.data.redis: WARN
+    org.apache.kafka: WARN

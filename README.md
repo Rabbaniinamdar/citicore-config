@@ -146,13 +146,13 @@ spring:
 ## Validation
 
 ```bash
-# Shared config
-curl http://config-server:8888/application/prod
+# Shared config (Config Server running locally)
+curl http://localhost:8888/application/local
 
-# Service + profile
-curl http://config-server:8888/auth-service/prod
-curl http://config-server:8888/account-service/local
-curl http://config-server:8888/apigateway-service/prod
+# Service + profile (Config Server running locally)
+curl http://localhost:8888/auth-service/local
+curl http://localhost:8888/account-service/local
+curl http://localhost:8888/apigateway-service/local
 ```
 
 ## Adding a New Microservice

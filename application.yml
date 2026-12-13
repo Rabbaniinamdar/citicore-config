@@ -15,7 +15,7 @@
 eureka:
   client:
     service-url:
-      defaultZone: ${EUREKA_SERVER_URL:http://eureka-server:8761/eureka}
+      defaultZone: ${EUREKA_SERVER_URL:http://localhost:8761/eureka}
 
     fetch-registry: ${EUREKA_FETCH_REGISTRY:true}
     register-with-eureka: ${EUREKA_REGISTER_WITH_EUREKA:true}
@@ -76,7 +76,7 @@ spring:
   # ---------------------------------------------------------------------------
 
   kafka:
-    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:29092}
 
     producer:
       key-serializer: org.apache.kafka.common.serialization.StringSerializer

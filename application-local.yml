@@ -14,7 +14,7 @@
 # ─── Local Database (Docker Compose MySQL) ─────────────────────────────────
 spring:
   datasource:
-    url: jdbc:mysql://localhost:3306/${DB_NAME:citicore}?serverTimezone=UTC&allowPublicKeyRetrieval=true&useSSL=false
+    url: jdbc:mysql://${MYSQL_HOST:localhost}:${MYSQL_PORT:3306}/${DB_NAME:citicore}?serverTimezone=UTC&allowPublicKeyRetrieval=true&useSSL=false
     driver-class-name: com.mysql.cj.jdbc.Driver
     username: ${DB_USERNAME:root}
     password: ${DB_PASSWORD:root}
@@ -32,7 +32,7 @@ spring:
 
   # ─── Local Kafka (KRaft mode, PLAINTEXT) ────────────────────────────────
   kafka:
-    bootstrap-servers: kafka:9092
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:29092}
     security:
       protocol: PLAINTEXT
     producer:
@@ -48,16 +48,16 @@ spring:
   # ─── Local Redis (no TLS) ───────────────────────────────────────────────
   data:
     redis:
-      host: redis
-      port: 6379
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
       timeout: 2000ms
       ssl:
-        enabled: false
+        enabled: ${REDIS_SSL_ENABLED:false}
 
   # ─── Local Email (Mailpit) ──────────────────────────────────────────────
   mail:
-    host: mailpit
-    port: 1025
+    host: ${MAIL_HOST:localhost}
+    port: ${MAIL_PORT:1025}
     username: ${MAIL_USERNAME:test}
     password: ${MAIL_PASSWORD:test}
     properties:
@@ -70,7 +70,7 @@ spring:
 # ─── Local Object Storage (MinIO, S3-compatible) ───────────────────────────
 aws:
   s3:
-    endpoint: http://localhost:9000
+    endpoint: ${MINIO_ENDPOINT:http://localhost:9000}
     region: us-east-1
     path-style-access: true
     credentials:
@@ -84,6 +84,8 @@ eureka:
       defaultZone: ${EUREKA_SERVER_URL:http://localhost:8761/eureka}
     fetch-registry: true
     register-with-eureka: true
+  instance:
+    prefer-ip-address: true
   instance:
     prefer-ip-address: true
 
