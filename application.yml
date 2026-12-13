@@ -202,6 +202,10 @@ management:
     sampling:
       probability: ${TRACING_SAMPLING_PROBABILITY:0.1}
 
+  zipkin:
+    tracing:
+      endpoint: ${ZIPKIN_ENDPOINT:http://localhost:9411/api/v2/spans}
+
 
 # =============================================================================
 # 5. RESILIENCE4J TIME LIMITER
