@@ -86,8 +86,6 @@ eureka:
     register-with-eureka: true
   instance:
     prefer-ip-address: true
-  instance:
-    prefer-ip-address: true
 
 # ─── Local JWT (development fallback — override via JWT_SECRET env var) ───
 jwt:
