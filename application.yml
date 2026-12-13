@@ -110,6 +110,35 @@ spring:
         request.timeout.ms: 10000
         default.api.timeout.ms: 60000
 
+  # Spring Cloud Stream Kafka Binder configuration — must use compatible serializers
+  # with the application-level serializers to avoid SerializationException/ClassCastException
+  # when processing Spring Cloud Bus events
+  spring:
+    cloud:
+      stream:
+        kafka:
+          binder:
+            producer:
+              key-serializer: org.apache.kafka.common.serialization.StringSerializer
+              value-serializer: org.apache.kafka.common.serialization.StringSerializer
+            consumer:
+              key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+              value-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+
+  # Spring Cloud Stream Kafka Binder configuration — must use compatible serializers
+  # with the application-level serializers to avoid SerializationException/ClassCastException
+  spring:
+    cloud:
+      stream:
+        kafka:
+          binder:
+            producer:
+              key-serializer: org.apache.kafka.common.serialization.StringSerializer
+              value-serializer: org.apache.kafka.common.serialization.StringSerializer
+            consumer:
+              key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+              value-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+
   # ---------------------------------------------------------------------------
   # REDIS
   # ---------------------------------------------------------------------------
