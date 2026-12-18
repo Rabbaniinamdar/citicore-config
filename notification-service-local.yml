@@ -18,6 +18,10 @@ spring:
   kafka:
     bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
 
+notification:
+  mail:
+    from: no-reply@citicore.test
+
 logging:
   level:
     com.citicore.notification: DEBUG
