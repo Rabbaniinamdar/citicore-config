@@ -11,26 +11,16 @@ spring:
     gateway:
       discovery:
         locator:
-          enabled: true
-          lower-case-service-id: true
+          enabled: false
 
       routes:
 
-        # =====================================================
-        # AUTH SERVICE
-        # Public URL: /auth/**
-        # Internal URL: /api/v1/auth/**
-        # =====================================================
+        # ==================== AUTH SERVICE ====================
         - id: auth-service
           uri: lb://auth-service
-
           predicates:
-            - Path=/auth/**
-            - Method=GET,POST,PUT,DELETE,PATCH
-
+            - Path=/api/v1/auth/**
           filters:
-            - RewritePath=/auth/(?<segment>.*), /api/v1/auth/${segment}
-
             - name: RequestRateLimiter
               args:
                 redis-rate-limiter.replenishRate: 2
@@ -43,19 +33,12 @@ spring:
                 name: authCircuitBreaker
                 fallbackUri: forward:/fallback/auth
 
-        # =====================================================
-        # USER SERVICE
-        # =====================================================
+        # ==================== USER SERVICE ====================
         - id: user-service
           uri: lb://user-service
-
           predicates:
-            - Path=/users/**
-            - Method=GET,POST,PUT,DELETE,PATCH
-
+            - Path=/api/v1/users/**
           filters:
-            - RewritePath=/users/(?<segment>.*), /api/v1/users/${segment}
-
             - name: RequestRateLimiter
               args:
                 redis-rate-limiter.replenishRate: 5
@@ -68,19 +51,12 @@ spring:
                 name: userCircuitBreaker
                 fallbackUri: forward:/fallback/users
 
-        # =====================================================
-        # ACCOUNT SERVICE
-        # =====================================================
+        # ==================== ACCOUNT SERVICE ====================
         - id: account-service
           uri: lb://account-service
-
           predicates:
-            - Path=/accounts/**
-            - Method=GET,POST,PUT,DELETE,PATCH
-
+            - Path=/api/v1/accounts/**
           filters:
-            - RewritePath=/accounts/(?<segment>.*), /api/v1/accounts/${segment}
-
             - name: RequestRateLimiter
               args:
                 redis-rate-limiter.replenishRate: 5
@@ -93,19 +69,12 @@ spring:
                 name: accountCircuitBreaker
                 fallbackUri: forward:/fallback/accounts
 
-        # =====================================================
-        # TRANSACTION SERVICE
-        # =====================================================
+        # ==================== TRANSACTION SERVICE ====================
         - id: transaction-service
           uri: lb://transaction-service
-
           predicates:
-            - Path=/transaction/**
-            - Method=GET,POST,PUT,DELETE,PATCH
-
+            - Path=/api/v1/transactions/**,/api/v1/transaction/**
           filters:
-            - RewritePath=/transaction/(?<segment>.*), /api/v1/transaction/${segment}
-
             - name: RequestRateLimiter
               args:
                 redis-rate-limiter.replenishRate: 3
@@ -118,19 +87,12 @@ spring:
                 name: transactionCircuitBreaker
                 fallbackUri: forward:/fallback/transactions
 
-        # =====================================================
-        # NOTIFICATION SERVICE
-        # =====================================================
+        # ==================== NOTIFICATION SERVICE ====================
         - id: notification-service
           uri: lb://notification-service
-
           predicates:
-            - Path=/notifications/**
-            - Method=GET,POST,PUT,DELETE,PATCH
-
+            - Path=/api/v1/notifications/**
           filters:
-            - RewritePath=/notifications/(?<segment>.*), /api/v1/notifications/${segment}
-
             - name: RequestRateLimiter
               args:
                 redis-rate-limiter.replenishRate: 5
@@ -138,21 +100,26 @@ spring:
                 redis-rate-limiter.requestedTokens: 1
                 key-resolver: "#{@userKeyResolver}"
 
-resilience4j:
-  timelimiter:
-    instances:
-      authCircuitBreaker:
-        timeout-duration: 3s
-      userCircuitBreaker:
-        timeout-duration: 3s
-      accountCircuitBreaker:
-        timeout-duration: 3s
-      transactionCircuitBreaker:
-        timeout-duration: 3s
+        # ==================== LEDGER - ACCOUNT SERVICE ====================
+        - id: ledger-service
+          uri: lb://account-service
+          predicates:
+            - Path=/api/v1/ledger/**
+          filters:
+            - name: RequestRateLimiter
+              args:
+                redis-rate-limiter.replenishRate: 5
+                redis-rate-limiter.burstCapacity: 10
+                redis-rate-limiter.requestedTokens: 1
+                key-resolver: "#{@userKeyResolver}"
+
+            - name: CircuitBreaker
+              args:
+                name: accountCircuitBreaker
+                fallbackUri: forward:/fallback/accounts
 
 logging:
   level:
     com.citicore.gateway: INFO
-    org.springframework.cloud.gateway: DEBUG
-    org.springframework.cloud.gateway.filter.LoadBalancerClientFilter: DEBUG
-    org.springframework.cloud.gateway.route.RouteDefinitionRouteLocator: DEBUG
+    org.springframework.cloud.gateway: INFO
+    org.springframework.cloud.gateway.handler.RoutePredicateHandlerMapping: DEBUG
