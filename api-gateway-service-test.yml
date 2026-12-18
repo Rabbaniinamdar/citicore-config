@@ -1,6 +1,6 @@
 # =============================================================================
-# api-gateway-test.yml — API GATEWAY TEST OVERRIDES
-# Only the properties that differ from api-gateway.yml for CI tests.
+# api-gateway-service-test.yml — API GATEWAY TEST OVERRIDES
+# Only the properties that differ from apigateway-service.yml for CI tests.
 # =============================================================================
 
 spring:

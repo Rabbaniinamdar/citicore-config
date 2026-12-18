@@ -1,9 +1,8 @@
 # =============================================================================
-# api-gateway-prod.yml — API GATEWAY PRODUCTION OVERRIDES
-# Only the properties that differ from api-gateway.yml for production.
+# api-gateway-staging-service.yml — API GATEWAY STAGING OVERRIDES
+# Only the properties that differ from apigateway-service.yml for staging.
 #
 # Service discovery switches from Eureka to Kubernetes DNS.
-# Routes are load-balanced through K8s DNS (CoreDNS).
 # =============================================================================
 
 spring:

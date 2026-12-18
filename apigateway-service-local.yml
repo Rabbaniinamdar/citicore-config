@@ -1,6 +1,6 @@
 # =============================================================================
-# api-gateway-local.yml — API GATEWAY LOCAL OVERRIDES
-# Only the properties that differ from api-gateway.yml for local dev.
+# apigateway-service-local.yml — API GATEWAY LOCAL OVERRIDES
+# Only the properties that differ from apigateway-service.yml for local dev.
 # =============================================================================
 
 spring:
