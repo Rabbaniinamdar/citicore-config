@@ -23,18 +23,18 @@ spring:
           uri: lb://auth-service
           predicates:
             - Path=/api/v1/auth/**
-          filters:
-            - name: RequestRateLimiter
-              args:
-                redis-rate-limiter.replenishRate: 2
-                redis-rate-limiter.burstCapacity: 4
-                redis-rate-limiter.requestedTokens: 1
-                key-resolver: "#{@ipKeyResolver}"
-
-            - name: CircuitBreaker
-              args:
-                name: authCircuitBreaker
-                fallbackUri: forward:/fallback/auth
+#          filters:
+#            - name: RequestRateLimiter
+#              args:
+#                redis-rate-limiter.replenishRate: 2
+#                redis-rate-limiter.burstCapacity: 4
+#                redis-rate-limiter.requestedTokens: 1
+#                key-resolver: "#{@ipKeyResolver}"
+#
+#            - name: CircuitBreaker
+#              args:
+#                name: authCircuitBreaker
+#                fallbackUri: forward:/fallback/auth
 
         # =====================================================
         # USER SERVICE
