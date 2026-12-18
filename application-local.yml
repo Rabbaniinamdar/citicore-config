@@ -100,7 +100,7 @@ management:
 # ─── Local JWT (development fallback — override via JWT_SECRET env var) ───
 jwt:
   secret: ${JWT_SECRET:local-dev-secret-minimum-32-characters-long-for-hs256}
-  access-token-expiration: 900000
+  access-token-expiration: 800000
   refresh-token-expiration: 604800000
 
 # ─── Local Logging (verbose for development) ───────────────────────────────
