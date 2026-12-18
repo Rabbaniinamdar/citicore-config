@@ -1,5 +1,5 @@
 # =============================================================================
-# api-gateway-staging-service.yml — API GATEWAY STAGING OVERRIDES
+# apigateway-staging-service.yml — API GATEWAY STAGING OVERRIDES
 # Only the properties that differ from apigateway-service.yml for staging.
 #
 # Service discovery switches from Eureka to Kubernetes DNS.

@@ -1,6 +1,9 @@
 # =============================================================================
-# api-gateway-service-test.yml — API GATEWAY TEST OVERRIDES
-# Only the properties that differ from apigateway-service.yml for CI tests.
+# apigateway-prod-service.yml — API GATEWAY PRODUCTION OVERRIDES
+# Only the properties that differ from apigateway-service.yml for production.
+#
+# Service discovery switches from Eureka to Kubernetes DNS.
+# Routes are load-balanced through K8s DNS (CoreDNS).
 # =============================================================================
 
 spring:
@@ -10,6 +13,10 @@ spring:
         locator:
           enabled: true
           lower-case-service-id: true
+
+eureka:
+  client:
+    enabled: false
 
 logging:
   level:
