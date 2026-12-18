@@ -1,11 +1,3 @@
-# =============================================================================
-# api-gateway.yml — API GATEWAY OVERRIDES
-# Only the properties that genuinely differ from the shared configuration.
-#
-# Routes use lb:// (load-balanced) so they resolve through Eureka locally
-# and Kubernetes DNS in staging/production. No hardcoded container names.
-# =============================================================================
-
 server:
   port: 8080
   address: 0.0.0.0
@@ -21,154 +13,131 @@ spring:
         locator:
           enabled: true
           lower-case-service-id: true
+
       routes:
 
         # =====================================================
-        # AUTH SERVICE — Public endpoints, strict IP-based rate limiting
+        # AUTH SERVICE
+        # Public URL: /auth/**
+        # Internal URL: /api/v1/auth/**
         # =====================================================
         - id: auth-service
           uri: lb://auth-service
+
           predicates:
             - Path=/auth/**
-            - Method=GET,POST
+            - Method=GET,POST,PUT,DELETE,PATCH
+
           filters:
             - RewritePath=/auth/(?<segment>.*), /api/v1/auth/${segment}
+
             - name: RequestRateLimiter
               args:
                 redis-rate-limiter.replenishRate: 2
                 redis-rate-limiter.burstCapacity: 4
                 redis-rate-limiter.requestedTokens: 1
                 key-resolver: "#{@ipKeyResolver}"
+
             - name: CircuitBreaker
               args:
                 name: authCircuitBreaker
                 fallbackUri: forward:/fallback/auth
 
         # =====================================================
-        # USER SERVICE — Business APIs, per-user rate limiting
+        # USER SERVICE
         # =====================================================
         - id: user-service
           uri: lb://user-service
+
           predicates:
             - Path=/users/**
-            - Method=GET,POST
+            - Method=GET,POST,PUT,DELETE,PATCH
+
           filters:
             - RewritePath=/users/(?<segment>.*), /api/v1/users/${segment}
+
             - name: RequestRateLimiter
               args:
-                redis-rate-limiter.replenishRate: 100
-                redis-rate-limiter.burstCapacity: 120
+                redis-rate-limiter.replenishRate: 5
+                redis-rate-limiter.burstCapacity: 10
                 redis-rate-limiter.requestedTokens: 1
                 key-resolver: "#{@userKeyResolver}"
+
             - name: CircuitBreaker
               args:
                 name: userCircuitBreaker
                 fallbackUri: forward:/fallback/users
-            - name: Retry
-              args:
-                retries: 1
-                methods: GET
-                statuses:
-                  - BAD_GATEWAY
-                  - GATEWAY_TIMEOUT
-                  - INTERNAL_SERVER_ERROR
-                exceptions:
-                  - java.util.concurrent.TimeoutException
-                backoff:
-                  firstBackoff: 100ms
-                  maxBackoff: 500ms
-                  factor: 2
-                  basedOnPreviousValue: true
 
         # =====================================================
-        # ACCOUNT SERVICE — Business APIs, per-user rate limiting
+        # ACCOUNT SERVICE
         # =====================================================
         - id: account-service
           uri: lb://account-service
+
           predicates:
             - Path=/accounts/**
-            - Method=GET,POST
+            - Method=GET,POST,PUT,DELETE,PATCH
+
           filters:
             - RewritePath=/accounts/(?<segment>.*), /api/v1/accounts/${segment}
+
             - name: RequestRateLimiter
               args:
-                redis-rate-limiter.replenishRate: 100
-                redis-rate-limiter.burstCapacity: 120
+                redis-rate-limiter.replenishRate: 5
+                redis-rate-limiter.burstCapacity: 10
                 redis-rate-limiter.requestedTokens: 1
                 key-resolver: "#{@userKeyResolver}"
+
             - name: CircuitBreaker
               args:
                 name: accountCircuitBreaker
-                fallbackUri: forward:/fallback/account
-            - name: Retry
-              args:
-                retries: 1
-                methods: GET
-                statuses:
-                  - BAD_GATEWAY
-                  - GATEWAY_TIMEOUT
-                  - INTERNAL_SERVER_ERROR
-                exceptions:
-                  - java.util.concurrent.TimeoutException
-                backoff:
-                  firstBackoff: 100ms
-                  maxBackoff: 500ms
-                  factor: 2
-                  basedOnPreviousValue: true
+                fallbackUri: forward:/fallback/accounts
 
         # =====================================================
-        # TRANSACTION SERVICE — Business APIs, per-user rate limiting
+        # TRANSACTION SERVICE
         # =====================================================
         - id: transaction-service
           uri: lb://transaction-service
+
           predicates:
             - Path=/transaction/**
-            - Method=GET,POST
+            - Method=GET,POST,PUT,DELETE,PATCH
+
           filters:
             - RewritePath=/transaction/(?<segment>.*), /api/v1/transaction/${segment}
+
             - name: RequestRateLimiter
               args:
-                redis-rate-limiter.replenishRate: 100
-                redis-rate-limiter.burstCapacity: 120
+                redis-rate-limiter.replenishRate: 3
+                redis-rate-limiter.burstCapacity: 6
                 redis-rate-limiter.requestedTokens: 1
                 key-resolver: "#{@userKeyResolver}"
+
             - name: CircuitBreaker
               args:
                 name: transactionCircuitBreaker
-                fallbackUri: forward:/fallback/transaction
-            - name: Retry
-              args:
-                retries: 1
-                methods: GET
-                statuses:
-                  - BAD_GATEWAY
-                  - GATEWAY_TIMEOUT
-                  - INTERNAL_SERVER_ERROR
-                exceptions:
-                  - java.util.concurrent.TimeoutException
-                backoff:
-                  firstBackoff: 100ms
-                  maxBackoff: 500ms
-                  factor: 2
-                  basedOnPreviousValue: true
+                fallbackUri: forward:/fallback/transactions
 
         # =====================================================
-        # NOTIFICATION SERVICE — Business APIs, per-user rate limiting
+        # NOTIFICATION SERVICE
         # =====================================================
         - id: notification-service
           uri: lb://notification-service
+
           predicates:
             - Path=/notifications/**
+            - Method=GET,POST,PUT,DELETE,PATCH
+
           filters:
             - RewritePath=/notifications/(?<segment>.*), /api/v1/notifications/${segment}
+
             - name: RequestRateLimiter
               args:
-                redis-rate-limiter.replenishRate: 100
-                redis-rate-limiter.burstCapacity: 120
+                redis-rate-limiter.replenishRate: 5
+                redis-rate-limiter.burstCapacity: 10
                 redis-rate-limiter.requestedTokens: 1
                 key-resolver: "#{@userKeyResolver}"
 
-# Per-route circuit breaker timeouts
 resilience4j:
   timelimiter:
     instances:
@@ -184,5 +153,6 @@ resilience4j:
 logging:
   level:
     com.citicore.gateway: INFO
-    org.springframework.cloud.gateway: INFO
-    org.springframework.cloud.gateway.filter LoadBalancerClientFilter: DEBUG
+    org.springframework.cloud.gateway: DEBUG
+    org.springframework.cloud.gateway.filter.LoadBalancerClientFilter: DEBUG
+    org.springframework.cloud.gateway.route.RouteDefinitionRouteLocator: DEBUG
